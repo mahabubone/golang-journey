@@ -9,7 +9,7 @@ import (
 func TestTitle(t *testing.T) {
 	assert.Equal(t, "Hello World", Title("hello world"))
 	assert.Equal(t, "Go", Title("GO"))
-	assert.Equal(t, "", Title("   "))
+	assert.Empty(t, Title("   "))
 }
 
 func TestCleanIsPrivateToThisPackage(t *testing.T) {

@@ -62,8 +62,8 @@ func TestParseAllWrapsLineNumber(t *testing.T) {
 	_, err := parseAll([]string{"http=80", "web=abc"})
 	require.Error(t, err)
 
-	assert.ErrorContains(t, err, "line 2")
-	assert.ErrorIs(t, err, ErrInvalidFormat)
+	require.ErrorContains(t, err, "line 2")
+	require.ErrorIs(t, err, ErrInvalidFormat)
 	assert.Equal(t, "bad format", classify(err))
 }
 

@@ -22,7 +22,7 @@ func TestCancelStopsWork(t *testing.T) {
 
 	results, err := run(ctx, 0, 1, 2, 3, 4, 5)
 
-	assert.ErrorIs(t, err, context.Canceled)
+	require.ErrorIs(t, err, context.Canceled)
 	assert.Less(t, len(results), 5, "canceled work must not process every job")
 }
 
@@ -32,7 +32,7 @@ func TestTimeoutStopsWork(t *testing.T) {
 
 	results, err := run(ctx, 20*time.Millisecond, 1, 2, 3, 4, 5)
 
-	assert.ErrorIs(t, err, context.DeadlineExceeded)
+	require.ErrorIs(t, err, context.DeadlineExceeded)
 	assert.Less(t, len(results), 5)
 }
 
@@ -42,7 +42,7 @@ func TestDeadlineStopsWork(t *testing.T) {
 
 	_, err := run(ctx, 20*time.Millisecond, 1, 2, 3)
 
-	assert.ErrorIs(t, err, context.DeadlineExceeded)
+	require.ErrorIs(t, err, context.DeadlineExceeded)
 }
 
 func TestDerivedCancellation(t *testing.T) {

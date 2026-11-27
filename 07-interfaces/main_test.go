@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestTotalArea(t *testing.T) {
@@ -35,11 +36,11 @@ func TestDescribe(t *testing.T) {
 
 func TestRadiusOf(t *testing.T) {
 	r, ok := radiusOf(Circle{5})
-	assert.Equal(t, 5.0, r)
+	assert.InDelta(t, 5.0, r, 0.0001)
 	assert.True(t, ok)
 
 	r, ok = radiusOf(Rectangle{3, 4})
-	assert.Equal(t, 0.0, r)
+	assert.InDelta(t, 0.0, r, 0.0001)
 	assert.False(t, ok)
 }
 
@@ -47,7 +48,7 @@ func TestWriteAreas(t *testing.T) {
 	var out strings.Builder
 	shapes := []DescribedShape{Rectangle{3, 4}, Circle{2}}
 
-	assert.NoError(t, writeAreas(&out, shapes))
+	require.NoError(t, writeAreas(&out, shapes))
 	assert.Contains(t, out.String(), "rectangle 3.0x4.0: 12.00")
 	assert.Contains(t, out.String(), "circle r=2.0: 12.57")
 }
@@ -55,14 +56,14 @@ func TestWriteAreas(t *testing.T) {
 func TestDescribedShapeComposition(t *testing.T) {
 	var d DescribedShape = Rectangle{3, 4}
 
-	assert.Equal(t, 12.0, d.Area())
+	assert.InDelta(t, 12.0, d.Area(), 0.0001)
 	assert.Equal(t, "rectangle 3.0x4.0", d.String())
 }
 
 func TestPointerReceiverMethodSet(t *testing.T) {
 	var s Shape = &Triangle{6, 4}
 
-	assert.Equal(t, 12.0, s.Area())
+	assert.InDelta(t, 12.0, s.Area(), 0.0001)
 	assert.Equal(t, "triangle 6.0x4.0", describe(s))
 }
 

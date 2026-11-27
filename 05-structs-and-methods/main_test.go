@@ -18,10 +18,10 @@ func TestNewBankAccount(t *testing.T) {
 func TestDepositAndWithdraw(t *testing.T) {
 	account := NewBankAccount("Ada", 100)
 
-	assert.NoError(t, account.Deposit(50))
+	require.NoError(t, account.Deposit(50))
 	assert.Equal(t, 150, account.Balance())
 
-	assert.NoError(t, account.Withdraw(30))
+	require.NoError(t, account.Withdraw(30))
 	assert.Equal(t, 120, account.Balance())
 }
 
@@ -29,7 +29,7 @@ func TestDepositRejectsNonPositive(t *testing.T) {
 	for _, amount := range []int{0, -1} {
 		account := NewBankAccount("Ada", 100)
 
-		assert.Error(t, account.Deposit(amount))
+		require.Error(t, account.Deposit(amount))
 		assert.Equal(t, 100, account.Balance(), "rejected deposit must not change the balance")
 	}
 }
@@ -37,9 +37,9 @@ func TestDepositRejectsNonPositive(t *testing.T) {
 func TestWithdrawRejectsInvalidAmounts(t *testing.T) {
 	account := NewBankAccount("Ada", 100)
 
-	assert.Error(t, account.Withdraw(0))
-	assert.Error(t, account.Withdraw(-5))
-	assert.Error(t, account.Withdraw(101))
+	require.Error(t, account.Withdraw(0))
+	require.Error(t, account.Withdraw(-5))
+	require.Error(t, account.Withdraw(101))
 	assert.Equal(t, 100, account.Balance(), "rejected withdrawals must not change the balance")
 }
 
@@ -47,7 +47,7 @@ func TestStringAndZeroValue(t *testing.T) {
 	assert.Equal(t, "Ada: 100", NewBankAccount("Ada", 100).String())
 
 	zero := BankAccount{}
-	assert.Equal(t, "", zero.Owner())
+	assert.Empty(t, zero.Owner())
 	assert.Equal(t, 0, zero.Balance())
 	assert.Equal(t, ": 0", zero.String())
 }

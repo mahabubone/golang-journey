@@ -9,7 +9,7 @@ import (
 
 func TestBrokenAndWorkingIncrement(t *testing.T) {
 	n := 10
-	brokenIncrement(n)
+	assert.Equal(t, 11, brokenIncrement(n))
 	assert.Equal(t, 10, n, "a value parameter is a copy")
 
 	increment(&n)
@@ -34,7 +34,6 @@ func TestNilPointer(t *testing.T) {
 	var missing *int
 
 	assert.Nil(t, missing)
-	assert.True(t, missing == nil)
 }
 
 func TestSettingsApply(t *testing.T) {
@@ -45,7 +44,7 @@ func TestSettingsApply(t *testing.T) {
 	assert.Equal(t, 50, s.Volume)
 	assert.Equal(t, "theme=dark volume=50", s.Describe())
 
-	assert.NoError(t, Apply(s, "light", 80))
+	require.NoError(t, Apply(s, "light", 80))
 	assert.Equal(t, "theme=light volume=80", s.Describe(), "Go dereferences s.Theme automatically")
 }
 

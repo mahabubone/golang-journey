@@ -39,9 +39,9 @@ func (s *Settings) Describe() string {
 	return fmt.Sprintf("theme=%s volume=%d", s.Theme, s.Volume)
 }
 
-// brokenIncrement gets a copy; the caller's value never changes.
-func brokenIncrement(n int) {
-	n++
+// brokenIncrement returns a new value; the caller's variable stays unchanged.
+func brokenIncrement(n int) int {
+	return n + 1
 }
 
 // increment gets the address and changes the caller's value. A nil pointer is
@@ -65,8 +65,7 @@ func ensureMap(m map[string]int) map[string]int {
 
 func main() {
 	n := 10
-	brokenIncrement(n)
-	fmt.Println("after brokenIncrement:", n)
+	fmt.Println("brokenIncrement returns:", brokenIncrement(n), "n is still:", n)
 
 	increment(&n)
 	fmt.Println("after increment(&n):", n)

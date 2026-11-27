@@ -43,7 +43,7 @@ fmt.Println(n) // 20
 **ভাঙা increment কেন কাজ করে না।**
 
 ```go
-func brokenIncrement(n int) { n++ }   // n হলো কপি
+func brokenIncrement(n int) int { return n + 1 } // n হলো কপি
 func increment(n *int)      { *n++ }  // আসলের কাছে পৌঁছায়
 ```
 

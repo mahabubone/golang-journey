@@ -54,7 +54,7 @@ In a declaration, `*int` means "pointer to int". In an expression, `*p` means
 **Why the broken increment fails.**
 
 ```go
-func brokenIncrement(n int) { n++ }   // n is a copy
+func brokenIncrement(n int) int { return n + 1 } // n is a copy
 func increment(n *int)      { *n++ }  // reaches the original
 ```
 
