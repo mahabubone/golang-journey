@@ -10,4 +10,5 @@ use (
 	./07-interfaces
 	./08-errors-and-testing
 	./09-packages-and-workspaces
+	./10-goroutines-and-channels
 )
