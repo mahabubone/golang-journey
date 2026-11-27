@@ -1,11 +1,13 @@
 # Developer entry points for this multi-module learning repo.
 GO      ?= go
-MODULES := $(shell find . -name go.mod -not -path './.git/*' -exec dirname {} \; | sort)
-GOFILES := $(shell find . -name '*.go' -not -path './.git/*')
+NPM     ?= npm
+SITE    := site
+MODULES := $(shell find . -name go.mod -not -path './.git/*' -not -path './$(SITE)/*' -exec dirname {} \; | sort)
+GOFILES := $(shell find . -name '*.go' -not -path './.git/*' -not -path './$(SITE)/*')
 TOPIC   ?= 01-hello-world
 NAME    ?=
 
-.PHONY: help fmt fmt-check vet build test tidy sync lint run new-topic ci
+.PHONY: help fmt fmt-check vet build test tidy sync lint run new-topic site-install site-dev site-build site-preview site-check ci
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -46,16 +48,35 @@ lint: ## Lint every module (needs golangci-lint v2 installed)
 run: ## Run one topic: make run TOPIC=01-hello-world
 	cd $(TOPIC) && $(GO) run .
 
-new-topic: ## Scaffold the next numbered topic: make new-topic NAME=topic
+new-topic: ## Scaffold the next numbered topic + guide stub: make new-topic NAME=topic
 	@test -n "$(NAME)" || { echo "Usage: make new-topic NAME=topic-name"; exit 1; }
 	@last=$$(find . -maxdepth 1 -type d -name '[0-9][0-9]-*' | sed 's|.*/||; s/-.*//' | sort -n | tail -1); \
 	n=$$(printf '%02d' $$(($${last:-0} + 1))); \
+	ord=$$(printf '%s' "$$n" | sed 's/^0*//'); \
 	d="$$n-$(NAME)"; \
+	label=$$(printf '%s' "$(NAME)" | sed 's/-/ /g' | awk '{for (i=1; i<=NF; i++) $$i=toupper(substr($$i,1,1)) substr($$i,2); print}'); \
 	test ! -e "$$d" || { echo "$$d already exists"; exit 1; }; \
+	test ! -e "$(SITE)/src/content/topics/$$d.md" || { echo "guide for $$d already exists"; exit 1; }; \
 	mkdir -p "$$d"; \
 	printf 'module github.com/mahabubone/golang-journey/%s\n\ngo 1.22\n' "$$d" > "$$d/go.mod"; \
 	printf 'package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("TODO: implement me")\n}\n' > "$$d/main.go"; \
+	printf -- '---\ntitle: "%s"\ndescription: "TODO: one-line summary of this topic."\norder: %d\nlevel: beginner\ntags: []\nmodule: "%s"\noutcomes: []\n---\n\nTODO: one paragraph on why this topic matters.\n\n## Learn\n\nTODO: ordered list of new ideas with links.\n\n## Understand\n\nTODO: walk through the code.\n\n## Practice\n\nTODO: numbered exercises.\n\n## Checkpoint\n\n- [ ] TODO\n\n## Go further\n\nTODO: links.\n' "$$label" "$$ord" "$$d" > "$(SITE)/src/content/topics/$$d.md"; \
 	$(GO) work use "./$$d"; \
-	echo "Created $$d and added it to go.work"
+	echo "Created $$d, added it to go.work, and wrote its guide stub"
+
+site-install: ## Install site dependencies
+	cd $(SITE) && $(NPM) install
+
+site-dev: ## Run the site locally (http://localhost:4321/golang-journey/)
+	cd $(SITE) && $(NPM) run dev
+
+site-build: ## Build the static site into site/dist
+	cd $(SITE) && $(NPM) run build
+
+site-preview: ## Preview the built site
+	cd $(SITE) && $(NPM) run preview
+
+site-check: ## Validate site types and content
+	cd $(SITE) && $(NPM) run check
 
 ci: fmt-check vet build test ## Run the same checks as CI (except lint)

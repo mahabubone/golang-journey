@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  topic: CollectionEntry<'topics'>;
+}
+
+const { topic } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<article class="card">
+  <div class="card-top">
+    <span class="badge">{topic.data.level}</span>
+    <span class="order">{String(topic.data.order).padStart(2, '0')}</span>
+  </div>
+  <h3><a href={`${base}topics/${topic.id}/`}>{topic.data.title}</a></h3>
+  <p>{topic.data.description}</p>
+  <ul class="tags">
+    {topic.data.tags.map((tag) => <li>{tag}</li>)}
+  </ul>
+</article>

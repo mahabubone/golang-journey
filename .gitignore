@@ -14,6 +14,12 @@
 coverage.txt
 coverage.html
 
+# Site dependencies and build output
+node_modules/
+site/dist/
+.astro/
+*.tsbuildinfo
+
 # Editor and OS files
 .idea/
 .vscode/

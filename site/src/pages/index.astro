@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicCard from '../components/TopicCard.astro';
+
+const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+const first = topics[0];
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Home"
+  description="A hands-on Go learning journal: every topic has code, a guide, and exercises."
+>
+  <section class="hero">
+    <p class="eyebrow">A hands-on Go notebook</p>
+    <h1>Learn Go, one small module at a time.</h1>
+    <p class="lede">
+      Each topic is a real, runnable Go module paired with a guide that moves from
+      <strong>learn</strong> to <strong>understand</strong> to <strong>practice</strong>.
+      Read it, run it, change it, break it.
+    </p>
+    <div class="actions">
+      {first && <a class="button" href={`${base}topics/${first.id}/`}>Start with topic 01</a>}
+      <a class="button button-secondary" href={`${base}method/`}>How to study here</a>
+    </div>
+  </section>
+
+  <section id="topics" class="section">
+    <div class="section-head">
+      <h2>Topics</h2>
+      <p>{topics.length} published · numbered in learning order</p>
+    </div>
+    <div class="grid">
+      {topics.map((topic) => <TopicCard topic={topic} />)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>The method</h2>
+      <p>Three passes over every topic</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="step-card">
+        <span class="step-number">01</span>
+        <h3>Learn</h3>
+        <p>Gather the new words and ideas. Follow the linked docs before touching the code.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">02</span>
+        <h3>Understand</h3>
+        <p>Walk through the code line by line. Explain it out loud in your own words.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">03</span>
+        <h3>Practice</h3>
+        <p>Change it, extend it, break it. Finish only when the checkpoint is all ticks.</p>
+      </article>
+    </div>
+    <p class="section-link"><a href={`${base}method/`}>Read the full method →</a></p>
+  </section>
+</BaseLayout>
