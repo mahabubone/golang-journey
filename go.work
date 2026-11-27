@@ -6,4 +6,5 @@ use (
 	./03-functions-deep-dive
 	./04-arrays-slices-maps
 	./05-structs-and-methods
+	./06-pointers-and-nil
 )
