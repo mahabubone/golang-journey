@@ -12,4 +12,5 @@ use (
 	./09-packages-and-workspaces
 	./10-goroutines-and-channels
 	./11-sync-package
+	./12-context
 )
