@@ -9,4 +9,5 @@ use (
 	./06-pointers-and-nil
 	./07-interfaces
 	./08-errors-and-testing
+	./09-packages-and-workspaces
 )

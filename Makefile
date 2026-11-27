@@ -50,8 +50,10 @@ run: ## Run one topic: make run TOPIC=01-hello-world
 
 new-topic: ## Scaffold the next numbered topic + guide stub: make new-topic NAME=topic
 	@test -n "$(NAME)" || { echo "Usage: make new-topic NAME=topic-name"; exit 1; }
-	@last=$$(find . -maxdepth 1 -type d -name '[0-9][0-9]-*' | sed 's|.*/||; s/-.*//' | sort -n | tail -1); \
-	n=$$(printf '%02d' $$(($${last:-0} + 1))); \
+	@set -e; \
+	last=$$(find . -maxdepth 1 -type d -name '[0-9][0-9]-*' | sed 's|.*/||; s/-.*//' | sort -n | tail -1); \
+	lastn=$$(printf '%s' "$$last" | sed 's/^0*//'); \
+	n=$$(printf '%02d' $$(($${lastn:-0} + 1))); \
 	ord=$$(printf '%s' "$$n" | sed 's/^0*//'); \
 	d="$$n-$(NAME)"; \
 	label=$$(printf '%s' "$(NAME)" | sed 's/-/ /g' | awk '{for (i=1; i<=NF; i++) $$i=toupper(substr($$i,1,1)) substr($$i,2); print}'); \
