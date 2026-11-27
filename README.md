@@ -40,7 +40,7 @@ make test          # run tests in every module
 make ci            # formatting + vet + build + test (same as CI)
 
 make site-install  # install website dependencies (first time)
-make site-dev      # preview the site at http://localhost:4321/golang-journey/
+make site-dev      # preview at http://localhost:4321/golang-journey/en/ (or /bn/)
 ```
 
 You can also work directly in a topic:
@@ -55,11 +55,11 @@ go test ./...
 
 ```bash
 make new-topic NAME=concurrency     # creates 02-concurrency/, adds it to go.work,
-                                    # and writes site/src/content/topics/02-concurrency.md
+                                    # and writes en + bn guide stubs
 make sync                           # refresh go.work.sum after dependency changes
 ```
 
-Then fill in the guide stub (see `site/AUTHORING.md`) and write the code in
+Then fill in both guide stubs (see `site/AUTHORING.md`) and write the code in
 `02-concurrency/main.go`. When you add dependencies, run `make tidy` from the
 root. The new guide page appears on the site automatically.
 
@@ -90,13 +90,18 @@ for assertions.
 ## Website
 
 The Astro site at <https://mahabubone.github.io/golang-journey/> publishes one
-page per topic. Every guide follows the same **Learn → Understand → Practice**
-structure: read the ideas, walk through the code, then do the exercises and
-tick the checkpoint.
+page per topic in **two languages**:
+
+- English (`en-US`): <https://mahabubone.github.io/golang-journey/en/>
+- বাংলা (`bn-BD`): <https://mahabubone.github.io/golang-journey/bn/>
+
+Every guide follows the same **Learn → Understand → Practice** structure: read
+the ideas, walk through the code, then do the exercises and tick the checkpoint.
+A language switcher keeps you on the same page in the other language.
 
 - Authoring rules and the guide template: [`site/AUTHORING.md`](site/AUTHORING.md)
 - Site setup and structure: [`site/README.md`](site/README.md)
-- The method as a page: [`/method/`](https://mahabubone.github.io/golang-journey/method/)
+- The method: [English](https://mahabubone.github.io/golang-journey/en/method/) · [বাংলা](https://mahabubone.github.io/golang-journey/bn/method/)
 
 Deployment is handled by `.github/workflows/pages.yml` on every push to `main`:
 `npm ci`, `npm run check`, `npm run build`, then deploy `site/dist` to GitHub

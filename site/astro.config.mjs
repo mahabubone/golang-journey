@@ -9,4 +9,15 @@ export default defineConfig({
   base: `/${repo}`,
   trailingSlash: 'always',
   build: { format: 'directory' },
+  // Short URL paths (/en/, /bn/) with BCP 47 codes kept in src/i18n/ui.ts.
+  i18n: {
+    locales: ['en', 'bn'],
+    defaultLocale: 'en',
+    routing: {
+      prefixDefaultLocale: true,
+      // src/pages/index.astro handles / -> /en/ itself; Astro's own redirect
+      // would conflict with that page and emit a build warning.
+      redirectToDefaultLocale: false,
+    },
+  },
 });

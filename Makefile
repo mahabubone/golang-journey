@@ -56,13 +56,15 @@ new-topic: ## Scaffold the next numbered topic + guide stub: make new-topic NAME
 	d="$$n-$(NAME)"; \
 	label=$$(printf '%s' "$(NAME)" | sed 's/-/ /g' | awk '{for (i=1; i<=NF; i++) $$i=toupper(substr($$i,1,1)) substr($$i,2); print}'); \
 	test ! -e "$$d" || { echo "$$d already exists"; exit 1; }; \
-	test ! -e "$(SITE)/src/content/topics/$$d.md" || { echo "guide for $$d already exists"; exit 1; }; \
+	test ! -e "$(SITE)/src/content/topics/en/$$d.md" || { echo "English guide for $$d exists"; exit 1; }; \
+	test ! -e "$(SITE)/src/content/topics/bn/$$d.md" || { echo "Bangla guide for $$d exists"; exit 1; }; \
 	mkdir -p "$$d"; \
 	printf 'module github.com/mahabubone/golang-journey/%s\n\ngo 1.22\n' "$$d" > "$$d/go.mod"; \
 	printf 'package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("TODO: implement me")\n}\n' > "$$d/main.go"; \
-	printf -- '---\ntitle: "%s"\ndescription: "TODO: one-line summary of this topic."\norder: %d\nlevel: beginner\ntags: []\nmodule: "%s"\noutcomes: []\n---\n\nTODO: one paragraph on why this topic matters.\n\n## Learn\n\nTODO: ordered list of new ideas with links.\n\n## Understand\n\nTODO: walk through the code.\n\n## Practice\n\nTODO: numbered exercises.\n\n## Checkpoint\n\n- [ ] TODO\n\n## Go further\n\nTODO: links.\n' "$$label" "$$ord" "$$d" > "$(SITE)/src/content/topics/$$d.md"; \
+	printf -- '---\ntitle: "%s"\ndescription: "TODO: one-line summary of this topic."\norder: %d\nlevel: beginner\ntags: []\nmodule: "%s"\noutcomes: []\n---\n\nTODO: one paragraph on why this topic matters.\n\n## Learn\n\nTODO: ordered list of new ideas with links.\n\n## Understand\n\nTODO: walk through the code.\n\n## Practice\n\nTODO: numbered exercises.\n\n## Checkpoint\n\n- [ ] TODO\n\n## Go further\n\nTODO: links.\n' "$$label" "$$ord" "$$d" > "$(SITE)/src/content/topics/en/$$d.md"; \
+	printf -- '---\ntitle: "TODO: বাংলা শিরোনাম"\ndescription: "TODO: এক বাক্যে বিষয়টি ব্যাখ্যা করুন।"\norder: %d\nlevel: beginner\ntags: []\nmodule: "%s"\noutcomes: []\n---\n\nTODO: কেন এই টপিকটি গুরুত্বপূর্ণ তা এক অনুচ্ছেদে লিখুন।\n\n## Learn\n\nTODO: নতুন ধারণার তালিকা ও লিংক।\n\n## Understand\n\nTODO: কোড ধাপে ধাপে ব্যাখ্যা করুন।\n\n## Practice\n\nTODO: ক্রম অনুযায়ী অনুশীলন।\n\n## Checkpoint\n\n- [ ] TODO\n\n## Go further\n\nTODO: লিংক।\n' "$$ord" "$$d" > "$(SITE)/src/content/topics/bn/$$d.md"; \
 	$(GO) work use "./$$d"; \
-	echo "Created $$d, added it to go.work, and wrote its guide stub"
+	echo "Created $$d, added it to go.work, and wrote English + Bangla guide stubs"
 
 site-install: ## Install site dependencies
 	cd $(SITE) && $(NPM) install

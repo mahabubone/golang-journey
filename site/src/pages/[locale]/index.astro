@@ -1,0 +1,63 @@
+---
+import { getTopics } from '../../i18n/content';
+import { locales, t, type Locale } from '../../i18n/ui';
+import { topicUrl, topicSlug } from '../../i18n/content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicCard from '../../components/TopicCard.astro';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const topics = await getTopics(locale);
+const first = topics[0];
+const base = import.meta.env.BASE_URL;
+
+const steps = [
+  { key: 'learn' as const, number: '01' },
+  { key: 'understand' as const, number: '02' },
+  { key: 'practice' as const, number: '03' },
+];
+---
+
+<BaseLayout title="golang-journey" description={t(locale, 'home.lede')} locale={locale}>
+  <section class="hero">
+    <p class="eyebrow">{t(locale, 'home.eyebrow')}</p>
+    <h1>{t(locale, 'home.title')}</h1>
+    <p class="lede">{t(locale, 'home.lede')}</p>
+    <div class="actions">
+      {first && (
+        <a class="button" href={topicUrl(base, locale, topicSlug(first))}>{t(locale, 'home.start')}</a>
+      )}
+      <a class="button button-secondary" href={`${base}${locale}/method/`}>{t(locale, 'home.howToStudy')}</a>
+    </div>
+  </section>
+
+  <section id="topics" class="section">
+    <div class="section-head">
+      <h2>{t(locale, 'home.topics')}</h2>
+      <p>{topics.length} {t(locale, 'home.published')}</p>
+    </div>
+    <div class="grid">
+      {topics.map((topic) => <TopicCard topic={topic} locale={locale} />)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>{t(locale, 'home.method')}</h2>
+      <p>{t(locale, 'home.threePasses')}</p>
+    </div>
+    <div class="grid grid-3">
+      {steps.map((step) => (
+        <article class="step-card">
+          <span class="step-number">{step.number}</span>
+          <h3>{t(locale, `${step.key}.title`)}</h3>
+          <p>{t(locale, `${step.key}.desc`)}</p>
+        </article>
+      ))}
+    </div>
+    <p class="section-link"><a href={`${base}${locale}/method/`}>{t(locale, 'home.readMethod')}</a></p>
+  </section>
+</BaseLayout>

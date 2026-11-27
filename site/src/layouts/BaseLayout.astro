@@ -1,36 +1,59 @@
 ---
 import '../styles/global.css';
+import { locales, localeCodes, languageNames, t, type Locale } from '../i18n/ui';
 
 interface Props {
   title: string;
   description: string;
+  locale: Locale;
 }
 
-const { title, description } = Astro.props;
+const { title, description, locale } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL('https://mahabubone.github.io'));
+const origin = Astro.site ?? new URL('https://mahabubone.github.io');
+const canonical = new URL(Astro.url.pathname, origin);
+
+// Swap only the /<locale>/ segment so the switcher stays on the same page.
+const basePath = base.replace(/\/$/, '');
+const pathname = Astro.url.pathname;
+const withoutBase = pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
+const rest = withoutBase.replace(/^\/[^/]+/, '') || '/';
+const localizedPath = (target: Locale) => `${basePath}/${target}${rest}`;
+const absolute = (target: Locale) => new URL(localizedPath(target), origin).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={localeCodes[locale]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical.href} />
+    {locales.map((l) => <link rel="alternate" hreflang={localeCodes[l]} href={absolute(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute('en')} />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <title>{title} · golang-journey</title>
   </head>
   <body>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href={base}><span class="brand-mark">go</span> golang-journey</a>
+        <a class="brand" href={`${base}${locale}/`}><span class="brand-mark">go</span> golang-journey</a>
         <nav class="site-nav" aria-label="Main navigation">
-          <a href={`${base}topics/`}>Topics</a>
-          <a href={`${base}method/`}>Method</a>
-          <a href="https://github.com/mahabubone/golang-journey" rel="noopener">GitHub</a>
+          <a href={`${base}${locale}/topics/`}>{t(locale, 'nav.topics')}</a>
+          <a href={`${base}${locale}/method/`}>{t(locale, 'nav.method')}</a>
+          <a href="https://github.com/mahabubone/golang-journey" rel="noopener">{t(locale, 'nav.github')}</a>
         </nav>
+        <div class="lang-switch" aria-label={t(locale, 'lang.switch')}>
+          {locales.map((l) => (
+            <a
+              href={localizedPath(l)}
+              hreflang={localeCodes[l]}
+              lang={localeCodes[l]}
+              aria-current={l === locale ? 'true' : undefined}
+            >{languageNames[l]}</a>
+          ))}
+        </div>
       </div>
     </header>
 
@@ -38,8 +61,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL('https://mah
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
-        <p>Learn · Understand · Practice — one Go topic at a time.</p>
-        <p><a href="https://github.com/mahabubone/golang-journey">Source on GitHub</a> · MIT License</p>
+        <p>{t(locale, 'footer.tagline')}</p>
+        <p>
+          <a href="https://github.com/mahabubone/golang-journey">{t(locale, 'footer.source')}</a>
+          · {t(locale, 'footer.license')}
+        </p>
       </div>
     </footer>
   </body>

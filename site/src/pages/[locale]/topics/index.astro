@@ -1,0 +1,24 @@
+---
+import { getTopics } from '../../../i18n/content';
+import { locales, t, type Locale } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TopicCard from '../../../components/TopicCard.astro';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const topics = await getTopics(locale);
+---
+
+<BaseLayout title={t(locale, 'topics.heading')} description={t(locale, 'topics.lede')} locale={locale}>
+  <section class="section">
+    <p class="eyebrow">{t(locale, 'topics.indexTitle')}</p>
+    <h1>{t(locale, 'topics.heading')}</h1>
+    <p class="lede">{t(locale, 'topics.lede')}</p>
+    <div class="grid">
+      {topics.map((topic) => <TopicCard topic={topic} locale={locale} />)}
+    </div>
+  </section>
+</BaseLayout>

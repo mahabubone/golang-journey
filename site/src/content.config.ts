@@ -16,4 +16,13 @@ const topics = defineCollection({
   }),
 });
 
-export const collections = { topics };
+// Long-form static pages (currently the study method), one file per locale.
+const guides = defineCollection({
+  loader: glob({ base: './src/content/guides', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+  }),
+});
+
+export const collections = { topics, guides };

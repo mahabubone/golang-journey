@@ -1,20 +1,23 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { topicSlug, topicUrl, type TopicEntry } from '../i18n/content';
+import { t, type Locale, type UiKey } from '../i18n/ui';
 
 interface Props {
-  topic: CollectionEntry<'topics'>;
+  topic: TopicEntry;
+  locale: Locale;
 }
 
-const { topic } = Astro.props;
+const { topic, locale } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const levelKey = `level.${topic.data.level}` as UiKey;
 ---
 
 <article class="card">
   <div class="card-top">
-    <span class="badge">{topic.data.level}</span>
+    <span class="badge">{t(locale, levelKey)}</span>
     <span class="order">{String(topic.data.order).padStart(2, '0')}</span>
   </div>
-  <h3><a href={`${base}topics/${topic.id}/`}>{topic.data.title}</a></h3>
+  <h3><a href={topicUrl(base, locale, topicSlug(topic))}>{topic.data.title}</a></h3>
   <p>{topic.data.description}</p>
   <ul class="tags">
     {topic.data.tags.map((tag) => <li>{tag}</li>)}

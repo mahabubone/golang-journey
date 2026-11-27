@@ -1,11 +1,14 @@
 # Writing a topic guide
 
-Every guide is one Markdown file in `src/content/topics/`, named after the Go
-module it describes (for example `01-hello-world.md`). The filename becomes the
-URL: `/golang-journey/topics/01-hello-world/`.
+Every guide has one Markdown file **per locale** in `src/content/topics/<locale>/`,
+named after the Go module it describes. For example:
 
-The shape is the same for every topic — that is what makes the site easy to
-follow and easy to finish.
+- `src/content/topics/en/01-hello-world.md` → `/golang-journey/en/topics/01-hello-world/`
+- `src/content/topics/bn/01-hello-world.md` → `/golang-journey/bn/topics/01-hello-world/`
+
+Both languages use the same filename, `order`, `level`, and `module` so the two
+sites stay in sync. The shape is the same for every topic — that is what makes
+the site easy to follow and easy to finish.
 
 ## Frontmatter
 
@@ -69,6 +72,18 @@ A tick-list of things the reader must be able to do before moving on.
 Links to deeper reading and the GitHub folder for the code.
 ```
 
+## Two languages
+
+The short URL paths `en` and `bn` correspond to `en-US` and `bn-BD` in the HTML
+`lang` attribute, `hreflang` links, and the language switcher. Keep the code
+blocks in both files identical; translate the prose, title, description, and
+outcomes. Section headings can stay in English or be translated — the switcher
+links to the same page in the other language either way.
+
+UI labels live in `src/i18n/ui.ts`. Add a key there (in both `en` and `bn`)
+whenever a page needs new text. Long-form static pages such as the study method
+live in `src/content/guides/en.md` and `bn.md`.
+
 ## Rules of thumb
 
 - Write for someone one step behind you. Define a term the first time it appears.
@@ -84,8 +99,8 @@ make new-topic NAME=concurrency
 ```
 
 This creates `02-concurrency/` with `go.mod` and `main.go`, adds it to
-`go.work`, and writes `site/src/content/topics/02-concurrency.md` with a stub
-frontmatter block. Fill in the sections, then preview locally:
+`go.work`, and writes guide stubs in both `site/src/content/topics/en/` and
+`site/src/content/topics/bn/`. Fill in the sections, then preview locally:
 
 ```bash
 cd site && npm run dev

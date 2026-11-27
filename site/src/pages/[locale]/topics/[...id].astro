@@ -1,0 +1,93 @@
+---
+import { render } from 'astro:content';
+import { getTopics, topicSlug, topicUrl, type TopicEntry } from '../../../i18n/content';
+import { locales, t, type Locale, type UiKey } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+type Neighbor = { title: string; slug: string } | null;
+
+export async function getStaticPaths() {
+  const paths: {
+    params: { locale: Locale; id: string };
+    props: { locale: Locale; topic: TopicEntry; prev: Neighbor; next: Neighbor };
+  }[] = [];
+
+  for (const locale of locales) {
+    const topics = await getTopics(locale);
+
+    topics.forEach((topic, i) => {
+      paths.push({
+        params: { locale, id: topicSlug(topic) },
+        props: {
+          locale,
+          topic,
+          prev: i > 0 ? { title: topics[i - 1].data.title, slug: topicSlug(topics[i - 1]) } : null,
+          next: i < topics.length - 1 ? { title: topics[i + 1].data.title, slug: topicSlug(topics[i + 1]) } : null,
+        },
+      });
+    });
+  }
+
+  return paths;
+}
+
+interface Props {
+  locale: Locale;
+  topic: TopicEntry;
+  prev: { title: string; slug: string } | null;
+  next: { title: string; slug: string } | null;
+}
+
+const { locale, topic, prev, next } = Astro.props;
+const { Content } = await render(topic);
+const base = import.meta.env.BASE_URL;
+const codeUrl = `https://github.com/mahabubone/golang-journey/tree/main/${topic.data.module}`;
+const updated = topic.data.updated ? topic.data.updated.toISOString().slice(0, 10) : null;
+const levelKey = `level.${topic.data.level}` as UiKey;
+
+const inlineCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<BaseLayout title={topic.data.title} description={topic.data.description} locale={locale}>
+  <article class="topic">
+    <header class="topic-header">
+      <p class="eyebrow">
+        {t(locale, 'topic.label')} {String(topic.data.order).padStart(2, '0')} · {t(locale, levelKey)}
+        {updated && <span class="updated"> · {t(locale, 'topic.updated')} {updated}</span>}
+      </p>
+      <h1>{topic.data.title}</h1>
+      <p class="lede">{topic.data.description}</p>
+
+      <div class="meta">
+        <ul class="tags">
+          {topic.data.tags.map((tag) => <li>{tag}</li>)}
+        </ul>
+        <a class="code-link" href={codeUrl} rel="noopener">{t(locale, 'topic.code')}</a>
+      </div>
+
+      {topic.data.outcomes.length > 0 && (
+        <div class="outcomes">
+          <h2>{t(locale, 'topic.outcomes')}</h2>
+          <ul>
+            {topic.data.outcomes.map((outcome) => (
+              <li set:html={inlineCode(outcome)} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="topic-nav" aria-label="Topic navigation">
+      {prev
+        ? <a class="prev" href={topicUrl(base, locale, prev.slug)}>← {prev.title}</a>
+        : <span class="prev placeholder">{t(locale, 'topic.start')}</span>}
+      {next
+        ? <a class="next" href={topicUrl(base, locale, next.slug)}>{next.title} →</a>
+        : <span class="next placeholder">{t(locale, 'topic.more')}</span>}
+    </nav>
+  </article>
+</BaseLayout>
