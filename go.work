@@ -8,4 +8,5 @@ use (
 	./05-structs-and-methods
 	./06-pointers-and-nil
 	./07-interfaces
+	./08-errors-and-testing
 )
