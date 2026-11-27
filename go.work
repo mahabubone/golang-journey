@@ -4,4 +4,5 @@ use (
 	./01-hello-world
 	./02-values-and-control-flow
 	./03-functions-deep-dive
+	./04-arrays-slices-maps
 )
